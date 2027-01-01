@@ -8,6 +8,8 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -50,3 +52,14 @@ jobs:
         with:
           name: Music-Spotify-Skin-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish APK to latest GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Music-latest.apk
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest Music-latest.apk --clobber
+          else
+            gh release create latest Music-latest.apk --title "Latest Dev Build" --notes "Auto-built Android APK from main branch." --prerelease
+          fi
