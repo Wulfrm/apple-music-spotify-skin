@@ -1,0 +1,202 @@
+/* iOS 26/27 Liquid Glass Surface System */
+
+.liquid-glass-pill {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(30px) saturate(195%);
+  -webkit-backdrop-filter: blur(30px) saturate(195%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0.5px var(--glass-rim-inner),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.08),
+    var(--glass-shadow);
+}
+
+.liquid-glass-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-sheen);
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.liquid-glass-circle {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(30px) saturate(195%);
+  -webkit-backdrop-filter: blur(30px) saturate(195%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0.5px var(--glass-rim-inner),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.08),
+    var(--glass-shadow);
+}
+
+.liquid-glass-circle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-sheen);
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.liquid-glass-dock {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0.75px var(--glass-rim-inner),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.08),
+    var(--glass-shadow);
+}
+
+.liquid-glass-dock::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-sheen);
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+.liquid-glass-header {
+  background: var(--bg-header-scrolled);
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.liquid-glass-np {
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 0.75px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.25);
+}
+
+.liquid-glass-np-active {
+  background: rgba(255, 255, 255, 0.92);
+  color: #141416;
+  border: 0.75px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+}
+
+/* Soft bottom fade behind floating tab bar & mini player */
+.bottom-dock-scrim {
+  background: linear-gradient(
+    to top,
+    var(--bg-primary) 0%,
+    color-mix(in srgb, var(--bg-primary) 72%, transparent) 46%,
+    transparent 100%
+  );
+}
+
+/* Animated Now Playing mesh gradient orbs */
+@keyframes meshDriftA {
+  0% {
+    transform: translate(-12%, -10%) scale(1.05) rotate(0deg);
+  }
+  33% {
+    transform: translate(14%, 6%) scale(1.22) rotate(120deg);
+  }
+  66% {
+    transform: translate(-4%, 18%) scale(1.1) rotate(240deg);
+  }
+  100% {
+    transform: translate(-12%, -10%) scale(1.05) rotate(360deg);
+  }
+}
+
+@keyframes meshDriftB {
+  0% {
+    transform: translate(18%, 12%) scale(1.15) rotate(0deg);
+  }
+  40% {
+    transform: translate(-14%, 18%) scale(1.0) rotate(-140deg);
+  }
+  75% {
+    transform: translate(6%, -12%) scale(1.25) rotate(-260deg);
+  }
+  100% {
+    transform: translate(18%, 12%) scale(1.15) rotate(-360deg);
+  }
+}
+
+@keyframes meshDriftC {
+  0% {
+    transform: translate(0%, 28%) scale(1.0) rotate(0deg);
+  }
+  50% {
+    transform: translate(-18%, -16%) scale(1.28) rotate(180deg);
+  }
+  100% {
+    transform: translate(0%, 28%) scale(1.0) rotate(360deg);
+  }
+}
+
+.mesh-orb-a {
+  animation: meshDriftA 22s ease-in-out infinite;
+}
+.mesh-orb-b {
+  animation: meshDriftB 26s ease-in-out infinite;
+}
+.mesh-orb-c {
+  animation: meshDriftC 30s ease-in-out infinite;
+}
+
+/* Apple Music animated 3-bar equalizer */
+@keyframes eqBar1 {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(0.95);
+  }
+}
+
+@keyframes eqBar2 {
+  0%,
+  100% {
+    transform: scaleY(0.85);
+  }
+  50% {
+    transform: scaleY(0.25);
+  }
+}
+
+@keyframes eqBar3 {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  35% {
+    transform: scaleY(1);
+  }
+  75% {
+    transform: scaleY(0.3);
+  }
+}
+
+.eq-bar-1 {
+  transform-origin: bottom;
+  animation: eqBar1 0.85s ease-in-out infinite;
+}
+.eq-bar-2 {
+  transform-origin: bottom;
+  animation: eqBar2 0.72s ease-in-out infinite;
+}
+.eq-bar-3 {
+  transform-origin: bottom;
+  animation: eqBar3 0.94s ease-in-out infinite;
+}
+.eq-paused {
+  animation-play-state: paused !important;
+}

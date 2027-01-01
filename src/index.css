@@ -1,0 +1,153 @@
+@import "tailwindcss";
+@import "./styles/liquid-glass.css";
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body,
+  #root {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI",
+      Roboto, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--bg-studio);
+    color: var(--text-primary);
+    user-select: none;
+  }
+}
+
+:root,
+:root[data-theme="dark"] {
+  --bg-studio: #0a0a0c;
+  --bg-primary: #000000;
+  --bg-secondary: #1c1c1e;
+  --bg-tertiary: #2c2c2e;
+  --bg-elevated: rgba(28, 28, 30, 0.86);
+  --bg-header-scrolled: rgba(14, 14, 16, 0.72);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(235, 235, 245, 0.62);
+  --text-tertiary: rgba(235, 235, 245, 0.38);
+  --separator: rgba(255, 255, 255, 0.12);
+  --accent: #fa2d48;
+  --accent-soft: rgba(250, 45, 72, 0.18);
+  --button-soft-bg: rgba(255, 255, 255, 0.11);
+  --button-soft-bg-active: rgba(255, 255, 255, 0.18);
+  --glass-bg: rgba(34, 34, 38, 0.68);
+  --glass-bg-strong: rgba(28, 28, 32, 0.82);
+  --glass-active-pill: rgba(255, 255, 255, 0.16);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-rim-inner: rgba(255, 255, 255, 0.24);
+  --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.56), 0 2px 10px rgba(0, 0, 0, 0.35);
+  --glass-sheen: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.02) 48%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg-studio: #ececf0;
+  --bg-primary: #ffffff;
+  --bg-secondary: #f2f2f7;
+  --bg-tertiary: #e5e5ea;
+  --bg-elevated: rgba(255, 255, 255, 0.88);
+  --bg-header-scrolled: rgba(250, 250, 252, 0.78);
+  --text-primary: #000000;
+  --text-secondary: rgba(60, 60, 67, 0.68);
+  --text-tertiary: rgba(60, 60, 67, 0.42);
+  --separator: rgba(60, 60, 67, 0.14);
+  --accent: #fa233b;
+  --accent-soft: rgba(250, 35, 59, 0.12);
+  --button-soft-bg: rgba(118, 118, 128, 0.12);
+  --button-soft-bg-active: rgba(118, 118, 128, 0.2);
+  --glass-bg: rgba(250, 250, 252, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --glass-active-pill: rgba(0, 0, 0, 0.075);
+  --glass-border: rgba(255, 255, 255, 0.82);
+  --glass-rim-inner: rgba(255, 255, 255, 0.94);
+  --glass-shadow: 0 10px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --glass-sheen: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.65) 0%,
+    rgba(255, 255, 255, 0.1) 55%,
+    rgba(255, 255, 255, 0.28) 100%
+  );
+  color-scheme: light;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hide scrollbars cleanly for iOS feel */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Smooth momentum scrolling */
+.ios-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+/* Studio phone frame on wide desktops; full edge-to-edge on Android/mobile */
+.app-studio-outer {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-studio);
+}
+
+.app-device-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-primary);
+  overflow: hidden;
+}
+
+@media (min-width: 521px) {
+  .app-studio-outer {
+    padding: 16px;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(250, 45, 72, 0.08), transparent 42%),
+      radial-gradient(circle at 80% 80%, rgba(94, 92, 230, 0.09), transparent 45%),
+      var(--bg-studio);
+  }
+
+  .app-device-frame {
+    width: 412px;
+    height: min(896px, calc(100vh - 32px));
+    border-radius: 44px;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.14),
+      0 28px 80px rgba(0, 0, 0, 0.45);
+  }
+
+  :root[data-theme="light"] .app-device-frame {
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.08),
+      0 24px 64px rgba(0, 0, 0, 0.16);
+  }
+}
