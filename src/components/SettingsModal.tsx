@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Copy, ExternalLink, LogOut, RefreshCw, X } from './Icons';
 import { useMusic } from '../context/MusicContext';
@@ -9,6 +9,12 @@ import {
   getWebRedirectUriHint,
   isValidSpotifyClientId,
 } from '../services/spotifyAuth';
+import {
+  APP_BUILD_VERSION,
+  checkForOtaUpdate,
+  getCurrentBundleVersion,
+  type OtaStatus,
+} from '../services/otaUpdater';
 import type { ThemePreference } from '../types/music';
 
 export function SettingsModal() {
@@ -34,6 +40,31 @@ export function SettingsModal() {
 
   const { preference, setPreference } = useTheme();
   const [copiedUri, setCopiedUri] = useState<string | null>(null);
+  const [otaStatus, setOtaStatus] = useState<OtaStatus>({
+    state: 'idle',
+    currentVersion: APP_BUILD_VERSION,
+  });
+
+  useEffect(() => {
+    if (!isSettingsOpen) return;
+    getCurrentBundleVersion().then((v) => {
+      setOtaStatus((prev) => ({ ...prev, currentVersion: v }));
+    });
+  }, [isSettingsOpen]);
+
+  const handleCheckUpdate = async () => {
+    const result = await checkForOtaUpdate({
+      applyImmediately: true,
+      onStatus: (s) => setOtaStatus(s),
+    });
+    if (result.state === 'up-to-date') {
+      showToast('Already on the latest version');
+    } else if (result.state === 'error') {
+      showToast(result.message || 'Update check failed');
+    } else if (result.state === 'web') {
+      showToast('OTA updates run on the Android APK');
+    }
+  };
 
   const webUri = getWebRedirectUriHint();
   const nativeUri = getNativeRedirectUriHint();
@@ -273,6 +304,62 @@ export function SettingsModal() {
                   value={hapticsEnabled}
                   onChange={setHapticsEnabled}
                 />
+              </section>
+
+              {/* App Updates (OTA) */}
+              <section className="rounded-[18px] bg-[var(--bg-primary)] p-4 border border-[var(--separator)] space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-[15.5px] font-semibold text-[var(--text-primary)]">
+                      App Updates (OTA)
+                    </div>
+                    <div className="text-[12px] font-mono text-[var(--text-secondary)] truncate">
+                      v{otaStatus.currentVersion}
+                    </div>
+                  </div>
+                  <span
+                    className={`shrink-0 px-2.5 py-1 rounded-full text-[10.5px] font-bold uppercase tracking-[0.04em] ${
+                      otaStatus.state === 'ready'
+                        ? 'bg-[#1DB954]/18 text-[#1DB954]'
+                        : otaStatus.state === 'error'
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                          : 'bg-[var(--button-soft-bg)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    {otaStatus.state === 'checking'
+                      ? 'Checking…'
+                      : otaStatus.state === 'downloading'
+                        ? 'Downloading…'
+                        : otaStatus.state === 'ready'
+                          ? 'Update ready'
+                          : otaStatus.state === 'up-to-date'
+                            ? 'Up to date'
+                            : otaStatus.state === 'web'
+                              ? 'Web preview'
+                              : otaStatus.state === 'error'
+                                ? 'Error'
+                                : 'Auto OTA'}
+                  </span>
+                </div>
+                {otaStatus.message && (
+                  <p className="text-[12px] text-[var(--text-secondary)]">{otaStatus.message}</p>
+                )}
+                <button
+                  type="button"
+                  disabled={otaStatus.state === 'checking' || otaStatus.state === 'downloading'}
+                  onClick={handleCheckUpdate}
+                  className="w-full h-10 rounded-[12px] bg-[var(--button-soft-bg)] active:bg-[var(--button-soft-bg-active)] text-[var(--text-primary)] font-semibold text-[14px] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                >
+                  <RefreshCw
+                    size={14}
+                    className={
+                      otaStatus.state === 'checking' || otaStatus.state === 'downloading'
+                        ? 'animate-spin'
+                        : ''
+                    }
+                  />
+                  Check &amp; Install Update
+                </button>
               </section>
             </div>
           </motion.div>

@@ -1,5 +1,7 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Capacitor } from '@capacitor/core';
+import { App as CapApp } from '@capacitor/app';
 import { ThemeProvider } from './context/ThemeContext';
 import { MusicProvider, useMusic } from './context/MusicContext';
 import { LiquidTabBar } from './components/LiquidTabBar';
@@ -11,11 +13,46 @@ import { LibraryScreen } from './screens/LibraryScreen';
 import { LibrarySubScreen } from './screens/LibrarySubScreen';
 import { DetailScreen } from './screens/DetailScreen';
 import { SearchScreen } from './screens/SearchScreen';
+import { checkForOtaUpdate, initOtaUpdater } from './services/otaUpdater';
 import type { AppRoute } from './types/music';
 
 function MusicShell() {
   const [stack, setStack] = useState<AppRoute[]>([{ screen: 'home' }]);
-  const { toastMessage, setScrollMinimized } = useMusic();
+  const { toastMessage, showToast, setScrollMinimized } = useMusic();
+  const lastOtaCheckRef = useRef(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    initOtaUpdater();
+
+    const runSilentCheck = async () => {
+      if (!Capacitor.isNativePlatform()) return;
+      const now = Date.now();
+      if (now - lastOtaCheckRef.current < 120_000) return;
+      lastOtaCheckRef.current = now;
+      const status = await checkForOtaUpdate({ applyImmediately: false });
+      if (!cancelled && status.state === 'ready') {
+        showToast('Update ready — restarts on next open');
+      }
+    };
+
+    const timer = window.setTimeout(runSilentCheck, 2000);
+
+    let removeStateListener: (() => void) | undefined;
+    if (Capacitor.isNativePlatform()) {
+      CapApp.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) runSilentCheck();
+      }).then((handle) => {
+        removeStateListener = () => handle.remove();
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      removeStateListener?.();
+    };
+  }, [showToast]);
 
   const route = stack[stack.length - 1];
   const rootScreen = stack[0]?.screen;

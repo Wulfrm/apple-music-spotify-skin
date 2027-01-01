@@ -46,3 +46,10 @@ Open `http://127.0.0.1:5173`. (On desktop screens it renders inside a phone prev
    npm run cap:open
    ```
 3. In Android Studio, click **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
+
+## Automatic Over-the-Air (OTA) Updates
+
+This app includes offline-cached self-hosted OTA updates powered by `@capgo/capacitor-updater` and **GitHub Pages**:
+- After installing the APK once, every push to `main` automatically publishes a new `dist.zip` bundle and `version.json` manifest to GitHub Pages.
+- The app silently checks for updates on launch/resume, caches the new bundle locally for offline use, and applies it on the next restart—or tap **Profile → Account & Settings → Check & Install Update** to apply immediately.
+- You only need to reinstall the APK if a new native Android plugin or permission is added.
