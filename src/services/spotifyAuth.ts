@@ -57,10 +57,23 @@ async function sha256Base64Url(plain: string): Promise<string> {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
+export function sanitizeSpotifyClientId(raw: string): string {
+  return raw.replace(/[\s\u200B-\u200D\uFEFF]+/g, '');
+}
+
+export function isValidSpotifyClientId(raw: string): boolean {
+  return /^[a-f0-9]{32}$/i.test(sanitizeSpotifyClientId(raw));
+}
+
 export async function startSpotifyLogin(clientId: string): Promise<void> {
-  const trimmedId = clientId.trim();
-  if (!trimmedId) {
+  const cleanedId = sanitizeSpotifyClientId(clientId);
+  if (!cleanedId) {
     throw new Error('Please enter your Spotify Client ID first.');
+  }
+  if (!isValidSpotifyClientId(cleanedId)) {
+    throw new Error(
+      'Client ID must be a 32-character hex string from Spotify Developer Dashboard → Settings → Basic Information (not the Client Secret or an API key).'
+    );
   }
 
   const codeVerifier = generateRandomString(64);
@@ -68,13 +81,13 @@ export async function startSpotifyLogin(clientId: string): Promise<void> {
   const codeChallenge = await sha256Base64Url(codeVerifier);
   const redirectUri = getRedirectUri();
 
-  await setStorageItem(STORAGE_KEYS.CLIENT_ID, trimmedId);
+  await setStorageItem(STORAGE_KEYS.CLIENT_ID, cleanedId);
   await setStorageItem(STORAGE_KEYS.PKCE_VERIFIER, codeVerifier);
   await setStorageItem(STORAGE_KEYS.PKCE_STATE, state);
 
   const params = new URLSearchParams({
     response_type: 'code',
-    client_id: trimmedId,
+    client_id: cleanedId,
     scope: SPOTIFY_SCOPES,
     redirect_uri: redirectUri,
     code_challenge_method: 'S256',

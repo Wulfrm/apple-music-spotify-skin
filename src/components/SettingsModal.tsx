@@ -3,7 +3,12 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Copy, ExternalLink, LogOut, RefreshCw, X } from './Icons';
 import { useMusic } from '../context/MusicContext';
 import { useTheme } from '../context/ThemeContext';
-import { getNativeRedirectUriHint, getWebRedirectUriHint } from '../services/spotifyAuth';
+import {
+  getNativeRedirectUriHint,
+  getRedirectUri,
+  getWebRedirectUriHint,
+  isValidSpotifyClientId,
+} from '../services/spotifyAuth';
 import type { ThemePreference } from '../types/music';
 
 export function SettingsModal() {
@@ -28,11 +33,12 @@ export function SettingsModal() {
   } = useMusic();
 
   const { preference, setPreference } = useTheme();
-  const [draftClientId, setDraftClientId] = useState(clientId);
   const [copiedUri, setCopiedUri] = useState<string | null>(null);
 
   const webUri = getWebRedirectUriHint();
   const nativeUri = getNativeRedirectUriHint();
+  const activeUri = getRedirectUri();
+  const clientIdValid = isValidSpotifyClientId(clientId);
 
   const copyUri = async (uri: string) => {
     try {
@@ -125,19 +131,34 @@ export function SettingsModal() {
                 ) : (
                   <div className="space-y-3">
                     <div>
-                      <label className="block text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)] mb-1.5">
-                        Spotify Client ID
-                      </label>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--text-secondary)]">
+                          Spotify Client ID
+                        </label>
+                        {clientId.length > 0 && (
+                          <span
+                            className={`text-[11px] font-semibold tabular-nums ${
+                              clientIdValid ? 'text-[#1DB954]' : 'text-[var(--accent)]'
+                            }`}
+                          >
+                            {clientIdValid
+                              ? '32 / 32 hex chars ✓'
+                              : `${clientId.length} / 32 hex chars`}
+                          </span>
+                        )}
+                      </div>
                       <input
                         type="text"
-                        value={draftClientId || clientId}
+                        value={clientId}
                         onChange={(e) => {
                           clearAuthError();
-                          setDraftClientId(e.target.value);
                           setClientId(e.target.value);
                         }}
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
                         placeholder="Paste your 32-character Client ID"
-                        className="w-full h-11 px-3.5 rounded-[12px] bg-[var(--bg-secondary)] text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] border border-[var(--separator)] outline-none focus:border-[#1DB954]"
+                        className="w-full h-11 px-3.5 rounded-[12px] bg-[var(--bg-secondary)] text-[14px] font-mono text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] placeholder:font-sans border border-[var(--separator)] outline-none focus:border-[#1DB954]"
                       />
                     </div>
 
@@ -150,7 +171,7 @@ export function SettingsModal() {
                     <button
                       type="button"
                       disabled={isConnecting}
-                      onClick={() => connectSpotify(draftClientId || clientId)}
+                      onClick={() => connectSpotify(clientId)}
                       className="w-full h-11 rounded-[12px] bg-[#1DB954] text-black font-bold text-[15px] flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-transform disabled:opacity-60"
                     >
                       {isConnecting ? 'Opening Spotify…' : 'Connect with Spotify'}
@@ -159,37 +180,54 @@ export function SettingsModal() {
 
                     <div className="pt-2 border-t border-[var(--separator)] space-y-2">
                       <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed">
-                        Create a free app at{' '}
+                        In{' '}
                         <span className="font-semibold text-[var(--text-primary)]">
                           developer.spotify.com/dashboard
                         </span>{' '}
-                        and add both Redirect URIs below (with Web API enabled):
+                        open your app → <span className="font-semibold text-[var(--text-primary)]">Settings</span>:
+                        use the <span className="font-semibold text-[var(--text-primary)]">Client ID</span> under{' '}
+                        <span className="font-semibold text-[var(--text-primary)]">Basic Information</span> (not Client Secret),
+                        enable <span className="font-semibold text-[var(--text-primary)]">Web API</span>, click{' '}
+                        <span className="font-semibold text-[var(--text-primary)]">Add</span> on each Redirect URI, and click{' '}
+                        <span className="font-semibold text-[var(--text-primary)]">Save</span>.
                       </p>
                       {[
                         { label: 'Android APK', uri: nativeUri },
                         { label: 'Web Preview', uri: webUri },
-                      ].map((item) => (
-                        <button
-                          key={item.uri}
-                          type="button"
-                          onClick={() => copyUri(item.uri)}
-                          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-[10px] bg-[var(--bg-secondary)] text-left cursor-pointer"
-                        >
-                          <div className="min-w-0">
-                            <div className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[var(--text-tertiary)]">
-                              {item.label}
+                      ].map((item) => {
+                        const isActiveUri = activeUri === item.uri;
+                        return (
+                          <button
+                            key={item.uri}
+                            type="button"
+                            onClick={() => copyUri(item.uri)}
+                            className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-[10px] bg-[var(--bg-secondary)] text-left cursor-pointer border ${
+                              isActiveUri ? 'border-[#1DB954]/50' : 'border-transparent'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[var(--text-tertiary)]">
+                                  {item.label}
+                                </span>
+                                {isActiveUri && (
+                                  <span className="text-[9.5px] font-bold uppercase tracking-[0.04em] px-1.5 py-0.5 rounded-full bg-[#1DB954]/18 text-[#1DB954]">
+                                    ACTIVE
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[12px] font-mono text-[var(--text-primary)] truncate">
+                                {item.uri}
+                              </div>
                             </div>
-                            <div className="text-[12px] font-mono text-[var(--text-primary)] truncate">
-                              {item.uri}
-                            </div>
-                          </div>
-                          {copiedUri === item.uri ? (
-                            <Check size={15} className="text-[#1DB954] shrink-0" />
-                          ) : (
-                            <Copy size={15} className="text-[var(--text-secondary)] shrink-0" />
-                          )}
-                        </button>
-                      ))}
+                            {copiedUri === item.uri ? (
+                              <Check size={15} className="text-[#1DB954] shrink-0" />
+                            ) : (
+                              <Copy size={15} className="text-[var(--text-secondary)] shrink-0" />
+                            )}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 )}

@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import type {
   Album,
@@ -23,6 +24,7 @@ import {
   clearSpotifySession,
   getStoredTokens,
   handleAuthCallback,
+  sanitizeSpotifyClientId,
   startSpotifyLogin,
 } from '../services/spotifyAuth';
 import {
@@ -198,8 +200,9 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
   );
 
   const setClientId = useCallback((id: string) => {
-    setClientIdState(id);
-    setStorageItem(STORAGE_KEYS.CLIENT_ID, id.trim()).catch(() => {});
+    const cleaned = sanitizeSpotifyClientId(id);
+    setClientIdState(cleaned);
+    setStorageItem(STORAGE_KEYS.CLIENT_ID, cleaned).catch(() => {});
   }, []);
 
   const setHapticsEnabled = useCallback((v: boolean) => {
@@ -291,6 +294,17 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
       if (mounted && savedId) setClientIdState(savedId);
 
       // Web OAuth callback check
+      if (!Capacitor.isNativePlatform() && window.location.search.includes('error=')) {
+        const params = new URLSearchParams(window.location.search);
+        const errParam = params.get('error') || 'Spotify authorization denied';
+        window.history.replaceState({}, document.title, '/');
+        if (mounted) {
+          setAuthError(`Spotify authorization failed: ${errParam}`);
+          setIsSettingsOpen(true);
+        }
+        return;
+      }
+
       if (!Capacitor.isNativePlatform() && window.location.search.includes('code=')) {
         setIsConnecting(true);
         try {
@@ -315,9 +329,16 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
 
     init();
 
-    // Native Android deep-link listener for amspotify://callback
+    // Native Android deep-link & browser-close listeners for amspotify://callback
     let removeListener: (() => void) | undefined;
+    let removeBrowserListener: (() => void) | undefined;
     if (Capacitor.isNativePlatform()) {
+      Browser.addListener('browserFinished', () => {
+        if (mounted) setIsConnecting(false);
+      }).then((handle) => {
+        removeBrowserListener = () => handle.remove();
+      });
+
       CapApp.addListener('appUrlOpen', async ({ url }) => {
         if (!url.startsWith('amspotify://callback')) return;
         setIsConnecting(true);
@@ -342,6 +363,7 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
     return () => {
       mounted = false;
       removeListener?.();
+      removeBrowserListener?.();
     };
   }, [loadSpotifySession]);
 
